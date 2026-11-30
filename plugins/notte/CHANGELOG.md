@@ -18,6 +18,12 @@ tracking the default branch.
 
 ### Behavior Changes
 
+* document the pointer commands `notte page mouse-click`, `page mouse-move`
+  and `page drag` (alias `page swipe`), and add a troubleshooting recipe for
+  canvas, WebGL and gesture-driven pages: when `observe` returns no IDs for
+  objects the screenshot shows, agents read coordinates off the screenshot and
+  hover, drag or click instead of giving up. Adds the `canvas-interaction.sh`
+  template. Needs a CLI release that ships these commands
 * document `notte upgrade` as the way to upgrade an existing CLI. It runs
   `brew upgrade notte` for a Homebrew install and otherwise re-runs the install
   script over the running binary. Agents fall back to the original install

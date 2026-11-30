@@ -394,6 +394,31 @@ notte page press --session-id <session-id> "Escape"
 notte page press --session-id <session-id> "Tab"
 ```
 
+**Pointer (coordinates):**
+
+For targets with no element ID or selector: `<canvas>`/WebGL scenes, maps,
+sliders and swipe-driven UIs. Coordinates are CSS viewport pixels from the
+top-left corner, the same space as `notte page screenshot` at device scale 1.
+
+```bash
+# Click at a point
+notte page mouse-click --session-id <session-id> 640 360
+  --button      left (default), right, or middle
+  --count       Number of clicks, e.g. 2 for a double-click
+
+# Move the pointer without pressing. With --from-x/--from-y it sweeps from
+# that point, leaving a hover trail that triggers mousemove effects.
+notte page mouse-move --session-id <session-id> 900 400 --from-x 300 --from-y 400 --steps 40
+  --steps       Intermediate pointer events; more steps = smoother gesture
+
+# Press at the first point, move to the second, release. `swipe` is an alias.
+notte page drag --session-id <session-id> 400 500 900 500 --steps 40
+notte page swipe --session-id <session-id> 640 600 640 200 --steps 40
+  --steps       Intermediate pointer events
+  --button      left (default), right, or middle
+  --hold-ms     Hold before moving, for press-and-hold interactions
+```
+
 **Tab Management:**
 ```bash
 notte page switch-tab --session-id <session-id> 1
@@ -939,6 +964,47 @@ The `observe` command may sometimes return stale or partial DOM state, especiall
 2. **Fall back to Playwright selectors**: Instead of observe IDs, use standard selectors like `#id`, `.class`, or `button:has-text('Submit')`
 3. **Add a brief wait**: `notte page wait --session-id <session-id> 500` before observing can help with dynamic content
 
+### Canvas, WebGL and gesture-driven pages
+
+3D sites, games, maps and "web toys" draw their objects on a `<canvas>`. Those
+objects are pixels, not DOM elements, so `observe` returns few or no IDs for
+them. That is expected: drive them with pointer coordinates instead. **Never
+declare a task impossible because `observe` has no IDs** while the screenshot
+shows something to interact with.
+
+Signs you are on such a page: `observe` lists little beyond nav links, the
+screenshot shows interactive objects, or the page has a large canvas:
+
+```bash
+notte page eval-js -o text --session-id <session-id> \
+  'JSON.stringify([...document.querySelectorAll("canvas")].map(c => c.getBoundingClientRect()))'
+```
+
+Recipe, per object:
+
+1. Scroll the section into view (`scroll-down`, or `eval-js` with
+   `scrollIntoView()`), then `notte page wait --session-id <session-id> 1000`.
+2. `notte page screenshot --session-id <session-id>` and read the object's
+   coordinates off the image. Stay inside the canvas rect.
+3. Act on it:
+   - hover effects: `mouse-move` sweep with `--from-x/--from-y` across the object
+   - swipe, drag, rotate, break or fling: `drag` (or `swipe`) across it
+   - buttons drawn on the canvas: `mouse-click`
+
+   Use `--steps 30` to `60`: many sites ignore a pointer that jumps.
+4. `notte page wait --session-id <session-id> 500` to `1000` for the animation to settle.
+5. Screenshot again to confirm the result. If nothing changed, try a longer or
+   slower gesture, a different direction, or `--hold-ms`.
+
+```bash
+notte page mouse-move --session-id <session-id> 980 420 --from-x 300 --from-y 420 --steps 50
+notte page drag --session-id <session-id> 640 520 640 180 --steps 40
+notte page wait --session-id <session-id> 800
+notte page screenshot --session-id <session-id>
+```
+
+See [Canvas Interaction](templates/canvas-interaction.sh) for a scripted version.
+
 ### Selector Syntax
 
 Both element IDs from `observe` and Playwright selectors are supported:
@@ -1054,3 +1120,4 @@ Ready-to-use shell script templates:
 - [Form Automation](templates/form-automation.sh) - Fill and submit forms
 - [Authenticated Session](templates/authenticated-session.sh) - Login with credential vault
 - [Data Extraction](templates/data-extraction.sh) - Scrape structured data
+- [Canvas Interaction](templates/canvas-interaction.sh) - Hover, drag and swipe on canvas/WebGL pages

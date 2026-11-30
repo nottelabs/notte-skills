@@ -13,6 +13,7 @@ REPO_ROOT = Path(__file__).resolve().parent.parent
 TEMPLATE_DIR = REPO_ROOT / "plugins/notte/skills/notte-browser/templates"
 TEMPLATES = {
     "authenticated-session.sh": {"NOTTE_VAULT_ID": "vault_test"},
+    "canvas-interaction.sh": {},
     "data-extraction.sh": {},
     "form-automation.sh": {},
 }
