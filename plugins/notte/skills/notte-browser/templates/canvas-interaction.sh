@@ -13,8 +13,8 @@
 #   - NOTTE_API_KEY environment variable set
 #   - jq installed (used to capture the explicit session ID)
 #
-# Workflow: run once, open the first screenshot, read the coordinates of each
-# object, edit GESTURES, run again.
+# Workflow: run once with GESTURES empty (it only takes a screenshot), open
+# 00-initial.jpg, read the coordinates of each object, fill GESTURES, run again.
 
 set -euo pipefail
 
@@ -28,10 +28,11 @@ TARGET_URL="${1:-$DEFAULT_URL}"
 #   "hover|from_x from_y to_x to_y"   - sweep the pointer without pressing
 #   "drag|from_x from_y to_x to_y"    - press, move, release (swipe)
 #   "click|x y"                       - click at a point
+# Empty by default: the first run only takes the screenshot to read them from.
 GESTURES=(
-    "hover|300 400 980 400"
-    "drag|640 520 640 180"
-    "click|640 360"
+    # "hover|300 400 980 400"
+    # "drag|640 520 640 180"
+    # "click|640 360"
 )
 STEPS=40            # 30-60 gives a smooth gesture; many sites ignore jumps
 SETTLE_MS=800       # wait after each gesture for the animation
@@ -88,6 +89,11 @@ main() {
     log_info "Canvas rects: ${CANVASES:-none found}"
 
     screenshot "00-initial"
+
+    if [[ ${#GESTURES[@]} -eq 0 ]]; then
+        log_info "No gestures yet: read coordinates from $SCREENSHOT_DIR/00-initial.jpg, fill GESTURES, run again."
+        return
+    fi
 
     local i=0
     for gesture in "${GESTURES[@]}"; do
