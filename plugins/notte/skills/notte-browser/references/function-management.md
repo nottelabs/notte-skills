@@ -407,6 +407,40 @@ notte functions update --function-id <function-id> --file workflow_v2.py
 
 Updates the function code while preserving function ID and schedule.
 
+### Functions Linked to a GitHub Repository
+
+A function can be a file of a linked GitHub repository: the production branch
+deploys it, and each open pull request that changes the file gets a preview
+version of the function. Check whether a function is linked before changing it:
+
+```bash
+notte functions git --function-id <function-id>
+```
+
+For a linked function this shows the repository, the file, the production
+branch, whether the live version came from a deployment of the repository, and
+the previews of its open pull requests with their versions.
+
+Do not use `notte functions update` on a linked function. Propose the change as
+a pull request instead; a pull request already open for the function is updated
+rather than duplicated:
+
+```bash
+notte functions pull-request --function-id <function-id> --file workflow_v2.py \
+  --title "Handle empty results" --body "Returns [] instead of raising."
+```
+
+Test the change before it is merged by running the preview version that
+`functions git` lists (only the function's owner can run a version other than
+the live one):
+
+```bash
+notte functions run --function-id <function-id> --version <version>
+```
+
+`functions pull-request` refuses a function that is not linked; deploy its code
+with `functions update`.
+
 ### Document a Function for Its Callers
 
 `--run-instructions` is documentation for whoever *calls* the function: how long a
