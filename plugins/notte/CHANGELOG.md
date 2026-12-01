@@ -18,6 +18,13 @@ tracking the default branch.
 
 ### Behavior Changes
 
+* document functions linked to a GitHub repository: `notte functions git`
+  shows the link and the preview versions of open pull requests, `notte
+  functions pull-request` proposes new code as a pull request instead of
+  deploying it, and `notte functions run --version` runs a preview before it is
+  merged. Agents check the link before changing a function and never use
+  `functions update` on a linked one. Needs a CLI release that ships these
+  commands
 * document the pointer commands `notte page mouse-click`, `page mouse-move`
   and `page drag` (alias `page swipe`), and add a troubleshooting recipe for
   canvas, WebGL and gesture-driven pages: when `observe` returns no IDs for

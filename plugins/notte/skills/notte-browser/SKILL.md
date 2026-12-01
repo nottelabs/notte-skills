@@ -494,6 +494,11 @@ notte functions download previous_function.py --function-id <function-id> --vers
 # Update function code
 notte functions update --function-id <function-id> --file workflow.py
 
+# A function linked to a GitHub repository: show the link and its pull request
+# previews, and propose new code as a pull request instead of deploying it
+notte functions git --function-id <function-id>
+notte functions pull-request --function-id <function-id> --file workflow.py [--title "..."] [--body "..."]
+
 # Delete a function
 notte functions delete --function-id <function-id>
 
@@ -502,6 +507,7 @@ notte functions delete --function-id <function-id>
 notte functions run --function-id <function-id>
 notte functions run --function-id <function-id> --var page=2                # repeatable; values arrive as strings
 notte functions run --function-id <function-id> --vars '{"page": 2}'        # use JSON for real numbers/booleans
+notte functions run --function-id <function-id> --version <version>         # run another version, such as a pull request preview
 
 # Manage function environment secrets (read from os.environ inside run())
 notte functions secrets list
