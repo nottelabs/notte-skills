@@ -152,7 +152,7 @@ perform_login() {
     local observe_result
     observe_result=$(notte page observe --session-id "$SESSION_ID" -o json)
 
-    if echo "$observe_result" | grep -qiE "(mfa|two.?factor|verification|authenticator|2fa|one.?time)"; then
+    if grep -qiE "(mfa|two.?factor|verification|authenticator|2fa|one.?time)" <<< "$observe_result"; then
         log_step "MFA prompt detected"
         handle_mfa
     fi
@@ -168,7 +168,7 @@ handle_mfa() {
     local current_url
     current_url=$(notte page observe --session-id "$SESSION_ID" -o json | jq -r '.url // empty')
 
-    if echo "$current_url" | grep -qiE "(mfa|verify|2fa)"; then
+    if grep -qiE "(mfa|verify|2fa)" <<< "$current_url"; then
         log_warn "Still on the MFA page."
         log_warn "Confirm the vault credential for $LOGIN_URL has --mfa-secret set:"
         log_warn "  notte vaults credentials list --vault-id $VAULT_ID"

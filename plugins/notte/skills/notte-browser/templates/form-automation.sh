@@ -123,7 +123,7 @@ main() {
     log_info "Verifying submission..."
     SCRAPE_RESULT=$(notte page scrape --session-id "$SESSION_ID" --instructions "Check if the page shows a success message")
 
-    if echo "$SCRAPE_RESULT" | grep -qi "$SUCCESS_INDICATOR"; then
+    if grep -qi "$SUCCESS_INDICATOR" <<< "$SCRAPE_RESULT"; then
         log_info "Form submitted successfully!"
 
         # Take success screenshot
