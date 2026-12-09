@@ -141,14 +141,6 @@ notte profiles show --profile-id "$PROFILE_ID"
 notte profiles delete --profile-id "$PROFILE_ID"
 ```
 
-### Remote Browser Connection
-
-Connect to an external browser via CDP (Chrome DevTools Protocol):
-
-```bash
-notte sessions start --cdp-url "ws://localhost:9222/devtools/browser/..."
-```
-
 ### JavaScript Dialogs
 
 By default (`--dialog-policy auto`) Notte answers JavaScript dialogs itself: it
@@ -158,7 +150,7 @@ with `--dialog-policy client` (SDK: `client.Session(dialog_policy="client")` in
 Python, `client.Session({ dialog_policy: 'client' })` in TypeScript) and register
 the handler before the page opens a dialog. A dialog nobody answers within 10
 seconds is dismissed, and while one is open `notte page` commands on the
-session wait. This works for Notte browsers and `--cdp-url` sessions alike.
+session wait.
 
 ## Session ID Management
 
