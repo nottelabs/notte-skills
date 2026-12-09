@@ -18,6 +18,9 @@ tracking the default branch.
 
 ### Behavior Changes
 
+* drop `notte sessions start --cdp-url`, which connected a session to an
+  external browser: the CLI no longer has the flag, and the API refuses a
+  `cdp_url` on session start
 * document functions linked to a GitHub repository: `notte functions git`
   shows the link and the preview versions of open pull requests, `notte
   functions pull-request` proposes new code as a pull request instead of

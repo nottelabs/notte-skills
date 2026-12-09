@@ -160,7 +160,6 @@ notte sessions start [flags]
   --aspect-ratio <ratio>     Viewport shape preset; cannot be combined with
                              explicit --viewport-width/--viewport-height
   --user-agent               Custom user agent string
-  --cdp-url                  CDP URL of remote session provider
   --dialog-policy client|auto
                              client: your own CDP client answers JS dialogs
                              (unanswered after 10 s: dismissed). auto
