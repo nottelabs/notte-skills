@@ -212,7 +212,7 @@ notte vaults connect --provider bitwarden
 > **Security note:** the token pairs with your listener until the first fill, which replaces it with Notte's aac device; every login request still needs your approval. Pass it in `AAC_TOKEN` rather than `--token`: a flag value lands in `argv`, where `ps` can read it while the command runs. Use a machine and shell you control, not a shared host.
 
 - Only the reusable PSK token works (`<64 hex>_<64 hex>`): a pairing code from `/pair` pairs once.
-- Each request must be approved within 30 seconds, or the fill fails and types nothing. `[a]` approves that site for 10 minutes; restarting aac clears those approvals.
+- Each request must be approved within 30 seconds. If Bitwarden does not answer, the session still tries its Notte vault; the fill fails if neither supplies a login. `[a]` approves that site for 10 minutes; restarting aac clears those approvals.
 - The fill asks Bitwarden first, then the session's Notte vault (`--vault-id`), if it has one.
 - Values Bitwarden filled stay masked in screenshots and observations.
 
