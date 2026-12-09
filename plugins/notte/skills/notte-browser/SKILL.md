@@ -111,7 +111,7 @@ Use the user's existing task and project conventions. If they only asked to set 
 
 For browser automation, inspect the live site with the CLI before writing code. Element IDs, selectors, and field mappings must come from current observations or inspected page content. Do not guess them from memory. Save the returned session ID and pass `--session-id` to subsequent commands.
 
-For a code integration, use the project's language; ask Python or TypeScript only if it is not established. For Python, export the observed workflow with `notte sessions workflow-code --session-id <session-id>` and then adapt it using [Python SDK Interop](references/python-sdk-interop.md). For TypeScript, implement the verified interactions using the [TypeScript SDK documentation](https://docs.notte.cc/typescript-sdk-reference/manual/client). Install the selected SDK in the project's existing environment and follow its runtime requirements. Run the resulting integration and verify its actual output; a successful install alone does not verify the task.
+For a code integration, use the project's language; ask Python or TypeScript only if it is not established. For Python, export the observed workflow with `notte sessions function-code --session-id <session-id>` and then adapt it using [Python SDK Interop](references/python-sdk-interop.md). For TypeScript, implement the verified interactions using the [TypeScript SDK documentation](https://docs.notte.cc/typescript-sdk-reference/manual/client). Install the selected SDK in the project's existing environment and follow its runtime requirements. Run the resulting integration and verify its actual output; a successful install alone does not verify the task.
 
 ## Quick Start
 
@@ -239,24 +239,29 @@ notte sessions viewer --session-id <session-id>
 
 # Get session offset info (the step index agents resume from)
 notte sessions offset --session-id <session-id>
+
+# List the steps taken in the session, oldest first, one page at a time.
+# When more steps follow, stderr prints the cursor for the next page.
+notte sessions steps --session-id <session-id> [--limit <n>] [--cursor <next-cursor>]
 ```
 
 Session export:
 
 ```bash
-# Export session steps as Python workflow code.
+# Export session steps as Python function code.
 # Use --session-id to export a specific session, including one that has been stopped.
-notte sessions workflow-code --session-id <session-id>
+# Older CLI versions name this command `workflow-code`.
+notte sessions function-code --session-id <session-id>
 
-# `notte sessions code --session-id <session-id>` hits the same endpoint without the workflow wrapper and
-# returns a plain replay script. Prefer `workflow-code` when the target is a
+# `notte sessions code --session-id <session-id>` hits the same endpoint without the Function wrapper and
+# returns a plain replay script. Prefer `function-code` when the target is a
 # Notte Function - it is the shape `notte functions create` expects.
 
 # example flow
 SESSION_ID=$(notte sessions start -o json | jq -r '.session_id')
 notte page goto --session-id "$SESSION_ID" news.ycombinator.com
 notte page scrape --session-id "$SESSION_ID" --instructions "Extract the top 10 stories from Hacker News. For each story return: rank, title, URL, points, author, number of comments" -o json
-notte sessions workflow-code --session-id "$SESSION_ID"
+notte sessions function-code --session-id "$SESSION_ID"
 
 # returns
 from __future__ import annotations
@@ -393,6 +398,31 @@ notte page press --session-id <session-id> "Escape"
 notte page press --session-id <session-id> "Tab"
 ```
 
+**Pointer (coordinates):**
+
+For targets with no element ID or selector: `<canvas>`/WebGL scenes, maps,
+sliders and swipe-driven UIs. Coordinates are CSS viewport pixels from the
+top-left corner, the same space as `notte page screenshot` at device scale 1.
+
+```bash
+# Click at a point
+notte page mouse-click --session-id <session-id> 640 360
+  --button      left (default), right, or middle
+  --count       Number of clicks, e.g. 2 for a double-click
+
+# Move the pointer without pressing. With --from-x/--from-y it sweeps from
+# that point, leaving a hover trail that triggers mousemove effects.
+notte page mouse-move --session-id <session-id> 900 400 --from-x 300 --from-y 400 --steps 40
+  --steps       Intermediate pointer events; more steps = smoother gesture
+
+# Press at the first point, move to the second, release. `swipe` is an alias.
+notte page drag --session-id <session-id> 400 500 900 500 --steps 40
+notte page swipe --session-id <session-id> 640 600 640 200 --steps 40
+  --steps       Intermediate pointer events
+  --button      left (default), right, or middle
+  --hold-ms     Hold before moving, for press-and-hold interactions
+```
+
 **Tab Management:**
 ```bash
 notte page switch-tab --session-id <session-id> 1
@@ -468,6 +498,11 @@ notte functions download previous_function.py --function-id <function-id> --vers
 # Update function code
 notte functions update --function-id <function-id> --file workflow.py
 
+# A function linked to a GitHub repository: show the link and its pull request
+# previews, and propose new code as a pull request instead of deploying it
+notte functions git --function-id <function-id>
+notte functions pull-request --function-id <function-id> --file workflow.py [--title "..."] [--body "..."]
+
 # Delete a function
 notte functions delete --function-id <function-id>
 
@@ -476,6 +511,7 @@ notte functions delete --function-id <function-id>
 notte functions run --function-id <function-id>
 notte functions run --function-id <function-id> --var page=2                # repeatable; values arrive as strings
 notte functions run --function-id <function-id> --vars '{"page": 2}'        # use JSON for real numbers/booleans
+notte functions run --function-id <function-id> --version <version>         # run another version, such as a pull request preview
 
 # Manage function environment secrets (read from os.environ inside run())
 notte functions secrets list
@@ -528,11 +564,11 @@ that targets a Function. Do not rely on the CLI's current-Function fallback.
 
 **Reading a run result.** `notte functions run --function-id <function-id>` blocks server-side and returns `status` and `result` together. Judge the run on **`result`**, not `status` alone - a successful run reports `status: "closed"`, and so does a run that raised inside `run()`, with the error text in `result`. `result` is the return value of `run()` serialized to JSON: a `dict` comes back as a real nested object, a `str` as a JSON string. A string containing `Script execution failed` or a `Traceback` is a failure.
 
-The response also carries `function_run_id`, `session_id`, and `workflow_run_id`:
+The response also carries `function_id`, `function_run_id` and `session_id`:
 
 ```json
 {"function_id": "...", "function_run_id": "...", "result": {"count": 1},
- "session_id": null, "status": "closed", "workflow_id": "...", "workflow_run_id": "..."}
+ "session_id": null, "status": "closed"}
 ```
 
 **Getting logs.** `functions run` does not return logs. Take the `function_run_id` from its response and read the metadata:
@@ -557,7 +593,7 @@ Note `run-metadata`'s `result` is a Python `repr` (single-quoted, **not** valid 
 > notte functions runs --function-id "$FUNCTION_ID" -o json | jq -c '.[0]'
 > ```
 
-For reusable or repeated browser work, load and follow [Function Management Reference](references/function-management.md) before creating or updating a Function. Load [Python SDK Interop](references/python-sdk-interop.md) only when editing exported workflow code or writing Function files by hand.
+For reusable or repeated browser work, load and follow [Function Management Reference](references/function-management.md) before creating or updating a Function. Load [Python SDK Interop](references/python-sdk-interop.md) only when editing exported function code or writing Function files by hand.
 
 ### Account Management
 
@@ -906,7 +942,7 @@ before the keystrokes hit the page. Do not write sentinel strings directly.
 SESSION_ID=$(notte sessions start -o json | jq -r '.session_id')
 notte page goto --session-id "$SESSION_ID" "https://news.ycombinator.com"
 notte page scrape --session-id "$SESSION_ID" --instructions "Extract the top 10 stories with title, url, points"
-notte sessions workflow-code --session-id "$SESSION_ID" > collect_data.py
+notte sessions function-code --session-id "$SESSION_ID" > collect_data.py
 notte sessions stop --session-id "$SESSION_ID"
 
 # 2. Edit collect_data.py to add a run(...) entry point whose parameters are the
@@ -937,6 +973,47 @@ The `observe` command may sometimes return stale or partial DOM state, especiall
 1. **Use screenshots to verify**: `notte page screenshot --session-id <session-id>` always shows the current visual state
 2. **Fall back to Playwright selectors**: Instead of observe IDs, use standard selectors like `#id`, `.class`, or `button:has-text('Submit')`
 3. **Add a brief wait**: `notte page wait --session-id <session-id> 500` before observing can help with dynamic content
+
+### Canvas, WebGL and gesture-driven pages
+
+3D sites, games, maps and "web toys" draw their objects on a `<canvas>`. Those
+objects are pixels, not DOM elements, so `observe` returns few or no IDs for
+them. That is expected: drive them with pointer coordinates instead. **Never
+declare a task impossible because `observe` has no IDs** while the screenshot
+shows something to interact with.
+
+Signs you are on such a page: `observe` lists little beyond nav links, the
+screenshot shows interactive objects, or the page has a large canvas:
+
+```bash
+notte page eval-js -o text --session-id <session-id> \
+  'JSON.stringify([...document.querySelectorAll("canvas")].map(c => c.getBoundingClientRect()))'
+```
+
+Recipe, per object:
+
+1. Scroll the section into view (`scroll-down`, or `eval-js` with
+   `scrollIntoView()`), then `notte page wait --session-id <session-id> 1000`.
+2. `notte page screenshot --session-id <session-id>` and read the object's
+   coordinates off the image. Stay inside the canvas rect.
+3. Act on it:
+   - hover effects: `mouse-move` sweep with `--from-x/--from-y` across the object
+   - swipe, drag, rotate, break or fling: `drag` (or `swipe`) across it
+   - buttons drawn on the canvas: `mouse-click`
+
+   Use `--steps 30` to `60`: many sites ignore a pointer that jumps.
+4. `notte page wait --session-id <session-id> 500` to `1000` for the animation to settle.
+5. Screenshot again to confirm the result. If nothing changed, try a longer or
+   slower gesture, a different direction, or `--hold-ms`.
+
+```bash
+notte page mouse-move --session-id <session-id> 980 420 --from-x 300 --from-y 420 --steps 50
+notte page drag --session-id <session-id> 640 520 640 180 --steps 40
+notte page wait --session-id <session-id> 800
+notte page screenshot --session-id <session-id>
+```
+
+See [Canvas Interaction](templates/canvas-interaction.sh) for a scripted version.
 
 ### Selector Syntax
 
@@ -1053,3 +1130,4 @@ Ready-to-use shell script templates:
 - [Form Automation](templates/form-automation.sh) - Fill and submit forms
 - [Authenticated Session](templates/authenticated-session.sh) - Login with credential vault
 - [Data Extraction](templates/data-extraction.sh) - Scrape structured data
+- [Canvas Interaction](templates/canvas-interaction.sh) - Hover, drag and swipe on canvas/WebGL pages

@@ -18,6 +18,19 @@ tracking the default branch.
 
 ### Behavior Changes
 
+* document functions linked to a GitHub repository: `notte functions git`
+  shows the link and the preview versions of open pull requests, `notte
+  functions pull-request` proposes new code as a pull request instead of
+  deploying it, and `notte functions run --version` runs a preview before it is
+  merged. Agents check the link before changing a function and never use
+  `functions update` on a linked one. Needs a CLI release that ships these
+  commands
+* document the pointer commands `notte page mouse-click`, `page mouse-move`
+  and `page drag` (alias `page swipe`), and add a troubleshooting recipe for
+  canvas, WebGL and gesture-driven pages: when `observe` returns no IDs for
+  objects the screenshot shows, agents read coordinates off the screenshot and
+  hover, drag or click instead of giving up. Adds the `canvas-interaction.sh`
+  template. Needs a CLI release that ships these commands
 * document `notte sessions start --dialog-policy client|auto` and the SDK's
   `dialog_policy` session option. `auto`, the default, lets Notte answer
   JavaScript dialogs; `client` leaves them to the caller's own CDP client, and

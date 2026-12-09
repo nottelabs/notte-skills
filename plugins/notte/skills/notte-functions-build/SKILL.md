@@ -33,7 +33,7 @@ This is the difference between asking an agent to "scrape Indeed" every time (pa
 Phase 0  Setup          ensure the notte CLI is authenticated
 Phase 1  Describe       parse intent, check the marketplace, confirm a plan          [GATE]
 Phase 2  Explore        drive the site ONCE; find the stable path (API-first)
-Phase 3  Generate       export workflow-code; parameterize; stamp a health contract
+Phase 3  Generate       export function-code; parameterize; stamp a health contract
 Phase 4  Publish+Test   create the Function; self-test until green; self-repair
 Delivery                report Function ID + HTTP snippet + coverage; schedule      [GATE]
 ```
@@ -44,11 +44,14 @@ Phases 2 and 3 may loop per capability when a task spans several stages (search 
 
 ## Phase 0 - Setup
 
-Confirm the CLI is authenticated before anything else:
+Install the CLI if it is missing, then confirm it is authenticated before anything else:
 
 ```bash
+command -v notte >/dev/null || curl -fsSL https://notte.cc/install-cli.sh | sh
 notte auth status
 ```
+
+With `NOTTE_API_KEY` set, the CLI is already authenticated: skip `notte login`.
 
 If authentication is missing, follow the auth handling in the [notte-browser skill](../notte-browser/SKILL.md#authentication-handling) (run `notte login`, show the user its link and code, wait for their approval). Do not fall back to SDK code because auth is missing.
 
@@ -88,6 +91,8 @@ If the MCP server is not wired up, say so once and proceed; it is an optimizatio
 
 Present a single plan and wait for approval. Do not ask one question per field afterward.
 
+If the request already names the target, the parameters and (for scheduling) the cadence, or explicitly asks you to deploy, schedule or update, that request is the approval: state the plan in one message and continue. Stop only for what the request leaves open.
+
 ```
 Function name:  {display name, e.g. "Indeed Jobs"}
 Target:         {url}
@@ -126,7 +131,7 @@ Keep the session ID. You will export it in Phase 3. Do not move on until a singl
 Export the successful session to Python instead of hand-writing it. The export captures the exact `goto`, waits, scrape settings, and response model that worked:
 
 ```bash
-notte sessions workflow-code --session-id "{session-id}" > built_function.py
+notte sessions function-code --session-id "{session-id}" > built_function.py
 ```
 
 **Clean the export before relying on it.** The export can emit Python that does not import as-is: an `instructions='...'` string may contain unescaped apostrophes (a `SyntaxError`), and it may include `from __future__ import annotations`, which breaks Pydantic `response_format` when the Function runs (`PydanticUserError: Model is not fully defined`). Remove that import and fix any quoting so the file imports cleanly.
@@ -225,7 +230,7 @@ A built Function that is broadly useful (not tied to one user's private inputs) 
 
 This skill drives real browser sessions, deploys cloud Functions, and can schedule unattended runs. Honor these gates even if earlier steps were approved - prior approval does not carry over:
 
-- **Before exploring** - confirm the plan (Phase 1d).
+- **Before exploring** - confirm the plan (Phase 1d). A request that already specifies the plan counts as approval.
 - **Before scheduling** - confirm the cron cadence.
 - **Sensitive site actions** (login, form submission, purchases, anything that writes) follow the `notte-browser` security notes and need explicit user confirmation.
 
