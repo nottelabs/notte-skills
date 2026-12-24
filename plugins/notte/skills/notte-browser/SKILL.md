@@ -191,6 +191,11 @@ notte tunnel remove home-mac          # delete the saved tunnel and any stored s
 # Get session status
 notte sessions status --session-id <session-id>
 
+# Pause a session while you wait, then continue where it stopped (only when
+# `sessions status -o json` shows "pausable": true)
+notte sessions pause --session-id <session-id>
+notte sessions resume --session-id <session-id>
+
 # Stop a session
 notte sessions stop --session-id <session-id>
 
