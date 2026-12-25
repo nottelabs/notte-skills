@@ -388,6 +388,34 @@ notte sessions list
 notte sessions list --page 2 --page-size 10   # running only; add -a/--all for stopped
 ```
 
+## Pausing and Resuming Sessions
+
+Pause a session to wait for a person or another system without being billed for
+an idle browser. `resume` continues where it stopped, with the same session ID,
+tabs, page state, cookies and logins:
+
+```bash
+# Not every session can pause: check first
+if [ "$(notte sessions status --session-id "$SESSION_ID" -o json | jq -r '.pausable')" = "true" ]; then
+  notte sessions pause --session-id "$SESSION_ID"
+fi
+```
+
+Later, continue a session you paused:
+
+```bash
+notte sessions resume --session-id "$SESSION_ID"
+```
+
+- All pauses of a session together can last 24 hours minus its maximum duration.
+  After that a paused session closes.
+- `notte page` commands do not work on a paused session until you resume it.
+- The CDP URL changes. Read the new `cdp_url` from `notte sessions resume -o json`
+  before you connect Playwright or Puppeteer again.
+- `notte sessions list` shows a paused session only with `--all`, and
+  `notte sessions stop --all` does not stop it: stop it by ID.
+- A refused pause (409) changes nothing, and the message says why.
+
 ## Stopping Sessions
 
 ```bash
