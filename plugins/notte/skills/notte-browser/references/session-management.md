@@ -392,7 +392,9 @@ notte sessions list --page 2 --page-size 10   # running only; add -a/--all for s
 
 Pause a session to wait for a person or another system without being billed for
 an idle browser. `resume` continues where it stopped, with the same session ID,
-tabs, page state, cookies and logins:
+tabs, page state, cookies and logins. Both commands need a CLI newer than
+v0.0.106: if `notte sessions pause` is an unknown command, run `notte upgrade`,
+and keep the session open if no newer version is available yet.
 
 ```bash
 # Not every session can pause: check first
