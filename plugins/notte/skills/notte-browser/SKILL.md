@@ -193,7 +193,7 @@ notte sessions status --session-id <session-id>
 
 # Pause a session while you wait, then continue where it stopped (only when
 # `sessions status -o json` shows "pausable": true). Needs a CLI newer than
-# v0.0.106: on "unknown command", run `notte upgrade` or keep the session open
+# v0.0.106: v0.0.106 and older print help, exit 0 and do not pause anything
 notte sessions pause --session-id <session-id>
 notte sessions resume --session-id <session-id>
 
