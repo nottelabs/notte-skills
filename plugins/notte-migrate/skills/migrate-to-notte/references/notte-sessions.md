@@ -215,6 +215,7 @@ when the source provider behaved differently, and list them in the mapping:
 | `max_duration_minutes` | 15; plan caps 15/120/300 min (Free/Developer/Startup) | Longer source timeouts |
 | `idle_timeout_minutes` | 3, max 30 | Long inactivity timeouts, keep-alive |
 | `record_session` | `True` | Recording off by default on Kernel and Browser Use |
+| `log_session` | `True` (powers the session's logs and debugging) | A Browserbase `logSession: false` does not carry over; turn it off only when the user asks for no logs |
 | `profile.persist` | `False` | Browser Use writes profiles back by default |
 
 ## Not available on Notte
