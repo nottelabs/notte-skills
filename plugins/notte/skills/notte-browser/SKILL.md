@@ -143,8 +143,10 @@ For an actual automation task, start a new session on the requested site, observ
 ## When a site blocks or challenges the session
 
 Use a **launch preset**. If a page answers with a block page, an endless "verify
-you are human" check, a 403, or content that is missing only in the automated
-browser, do not retry the same session settings or tune flags by hand. A launch
+you are human" check, or content that is missing only in the automated browser,
+do not retry the same session settings or tune flags by hand. A 403 alone is not
+enough: take a screenshot first, since an expired login or a missing permission
+also answers 403, and a preset does not fix those. A launch
 preset is a reusable ID (`lp_...`) for the session settings that suit one site,
 and a **discovery** finds that preset by testing the site for you.
 
