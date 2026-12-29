@@ -160,29 +160,35 @@ PRESET_ID=$(curl -fsS -X POST "https://api.notte.cc/launch-presets/recommend" \
 ```
 
 The CLI has no command for this yet, and `curl` cannot use the key `notte login`
-stored. Without `NOTTE_API_KEY` in the environment, send the user to step 3: the
-console page gives the recommendation too. Do not ask them to paste a key.
+stored. Without `NOTTE_API_KEY` in the environment, go to step 3. Do not ask the
+user to paste a key.
 
-**2. Start a new session with it** (CLI v0.0.80 or newer), then repeat the step
-that was blocked:
+If the answer is `lp_44136fa355b3678a1146ad16`, Notte has no recommendation for
+that host yet: this empty preset changes nothing. Skip to step 3.
+
+**2. Start a new session with it**, then repeat the step that was blocked. This
+needs CLI v0.0.80 or newer: check `notte version`, and run `notte upgrade` if it
+is older. Presets work in production, even where the CLI help still mentions a
+pilot.
 
 ```bash
 notte sessions stop --session-id <session-id> --yes
 notte sessions start --preset-id "$PRESET_ID"
 ```
 
-`lp_44136fa355b3678a1146ad16` is the empty preset: Notte has no recommendation
-for that host yet, and it changes nothing. Go to step 3.
+**3. Offer the user a discovery** at <https://console.notte.cc/launch-presets>. It
+compares candidate settings with the defaults on the real site and answers with
+a preset ID only when one is clearly better. **Its sessions are billed to the
+user's workspace**, so tell them that and let them start it:
 
-**3. Run a discovery** when there is no recommendation, or the recommended preset
-is still blocked. Ask the user to open <https://console.notte.cc/launch-presets>,
-enter the website and describe what the automation does there ("search for a
-lamp and add it to the cart"). The description matters when the home page loads
-but a later step is refused. The discovery compares candidate settings with the
-defaults on the real site and answers with a preset ID only when it is clearly
-better. It can take from a couple of minutes to about 45, and **its sessions are
-billed to the user's workspace**, so let the user decide to start it. Then go
-back to step 2 with the new ID.
+- If you could not do step 1, they enter only the website. The page shows the
+  recommended preset if there is one, and otherwise starts a discovery.
+- If there is no recommendation, or its preset is still blocked, they also
+  describe what the automation does on the site ("search for a lamp and add it to
+  the cart"). This always runs a discovery, and finds blocks that only appear
+  after the home page.
+
+Then go back to step 2 with the ID the page gives.
 
 Good to know:
 
@@ -193,8 +199,8 @@ Good to know:
   means it is time to ask for a new recommendation.
 - A preset does not log in, open a page or grant access. For a login wall use a
   profile or a vault. If the site needs a specific country, set `--proxy-country`.
-- No preset works everywhere. If a session with the preset is still blocked, or
-  the discovery found nothing better, stop and tell the user. Do not loop.
+- No preset works everywhere. If a discovery found nothing better, or its preset
+  is still blocked, stop and tell the user. Do not loop.
 
 ## Command Categories
 
@@ -540,6 +546,8 @@ CAPTCHA solving is enabled automatically for a session unless it was started
 with `--no-solve-captchas`. If a Cloudflare WAF interstitial or Turnstile
 challenge is still visible, explicitly run `captcha-solve` with the
 `cloudflare` type before continuing with page actions.
+If the site still blocks the session, use its launch preset: see
+[When a site blocks or challenges the session](#when-a-site-blocks-or-challenges-the-session).
 
 ### Functions (Workflow Automation and API Endpoints)
 
