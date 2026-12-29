@@ -146,9 +146,10 @@ Use a **launch preset**. If a page answers with a block page, an endless "verify
 you are human" check, or content that is missing only in the automated browser,
 do not retry the same session settings or tune flags by hand. A 403 alone is not
 enough: take a screenshot first, since an expired login or a missing permission
-also answers 403, and a preset does not fix those. A launch
-preset is a reusable ID (`lp_...`) for the session settings that suit one site,
-and a **discovery** finds that preset by testing the site for you.
+also answers 403, and a preset does not fix those.
+
+A launch preset is a reusable ID (`lp_...`) for the session settings that suit
+one site, and a **discovery** finds that preset by testing the site for you.
 
 **1. Ask for the site's recommended preset.** Pass the exact hostname the
 browser lands on, without a scheme or path (`www.example.com` and `example.com`
@@ -158,7 +159,8 @@ are different hosts):
 PRESET_ID=$(curl -fsS -X POST "https://api.notte.cc/launch-presets/recommend" \
   -H "Authorization: Bearer $NOTTE_API_KEY" \
   -H "Content-Type: application/json" \
-  -d '{"domain": "www.example.com"}' | jq -er '.id')
+  -d '{"domain": "www.example.com"}' \
+  | jq -er '.id | select(type == "string" and length > 0)')
 ```
 
 The CLI has no command for this yet, and `curl` cannot use the key `notte login`
@@ -167,7 +169,7 @@ user to paste a key.
 
 If the answer is `lp_44136fa355b3678a1146ad16`, Notte has no recommendation for
 that host yet: this empty preset changes nothing. Skip to step 3. If the request
-fails, fix that first: do not stop the current session without a preset ID.
+fails, fix that first.
 
 **2. Start a new session with it**, then repeat the step that was blocked. This
 needs CLI v0.0.80 or newer: check `notte version`, and run `notte upgrade` if it
@@ -175,8 +177,10 @@ is older. Presets work in production, even where the CLI help still mentions a
 pilot.
 
 ```bash
-notte sessions stop --session-id <session-id> --yes
-notte sessions start --preset-id "$PRESET_ID"
+# Stops the blocked session only once its replacement is running
+NEW_SESSION_ID=$(notte sessions start --preset-id "$PRESET_ID" -o json \
+  | jq -er '.session_id | select(type == "string" and length > 0)') \
+  && notte sessions stop --session-id <session-id> --yes
 ```
 
 **3. Offer the user a discovery** at <https://console.notte.cc/launch-presets>. It
