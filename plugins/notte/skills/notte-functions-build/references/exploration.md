@@ -115,7 +115,7 @@ Bake the pagination mechanism into a parameter (`max_pages`, `cursor`) so one Fu
 
 ## Exploration budget
 
-Cap exploration at roughly 100 tool steps. If you still cannot find a stable path - heavy bot protection, signed endpoints, a login wall you lack credentials for - stop and report the specific obstacle to the user with options (provide credentials, enable `--proxy`, accept a DOM-only path, pick a different source - captcha solving is already on by default, so it is not a lever you still have). Do not burn an unbounded number of steps.
+Cap exploration at roughly 100 tool steps. If you still cannot find a stable path - heavy bot protection, signed endpoints, a login wall you lack credentials for - stop and report the specific obstacle to the user with options (provide credentials, start with the site's launch preset or run a discovery to find one, accept a DOM-only path, pick a different source - captcha solving is already on by default, so it is not a lever you still have). Do not burn an unbounded number of steps.
 
 ## Success criteria
 

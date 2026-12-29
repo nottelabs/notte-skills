@@ -57,6 +57,20 @@ curl -L -X POST "https://api.notte.cc/functions/{function_id}/runs/start" \
   }'
 ```
 
+## Sites That Block the Session
+
+Pass the site's launch preset to the session. It needs `notte-sdk` 1.10.32 or
+newer:
+
+```python
+with client.Session(preset_id="lp_...") as session:
+    session.execute(type="goto", url=url)
+```
+
+Other `Session` arguments win over the preset, so leave out the ones the task
+does not need. The main SKILL.md, "When a site blocks or challenges the
+session", covers how to get the ID.
+
 ## Practical Rules
 
 - Use `from notte_sdk import NotteClient` for hosted workflows. Do not mix it with local `import notte` examples in the same file.

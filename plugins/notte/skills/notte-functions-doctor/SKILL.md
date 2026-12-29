@@ -29,7 +29,7 @@ Be honest about the boundary. Not every failure is a code fix, and flailing on a
 | Selector / endpoint drift (runs OK, returns empty/wrong shape) | **Fix** - re-explore, patch, verify, promote |
 | Hard exception in `run()` | **Fix** - re-explore the failing step, patch |
 | Expired credentials / auth wall | **Diagnose and report** - the user must refresh the vault/persona; not a code fix |
-| Anti-bot block / captcha | **Diagnose and advise** - suggest `--proxy` / a trusted profile; captcha solving is already on. Do not blindly retry |
+| Anti-bot block / captcha | **Diagnose and advise** - suggest the site's launch preset (`preset_id`), or a discovery to find one; then a trusted profile. Captcha solving is already on. Do not blindly retry |
 | Site genuinely gone or restructured | **Report** - confirm the new target/intent with the user before rebuilding |
 
 For the non-code-fixable classes, stop after diagnosis and tell the user the root cause and remedy. Do not edit code hoping it helps.
