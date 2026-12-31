@@ -18,6 +18,10 @@ tracking the default branch.
 
 ### Behavior Changes
 
+* use launch presets when a site blocks or challenges the session: agents ask
+  for the site's recommended preset, start with `notte sessions start
+  --preset-id`, and suggest a discovery in the console when the site has none.
+  Needs CLI v0.0.80 or newer
 * drop `notte sessions start --cdp-url`, which connected a session to an
   external browser: the CLI no longer has the flag, and the API refuses a
   `cdp_url` on session start

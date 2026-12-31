@@ -7,7 +7,8 @@ alwaysApply: false
 - prefer `client.scrape(url=...)` over an agent when the task is "read this URL and give me X". Agents cost 5–10x more per run.
 - when the user wants structured output, define a Pydantic model and pass it as `response_format` to `agent.run` or `client.scrape`. Don't parse free-text answers.
 - script the deterministic parts with `session.execute(type=...)` and only hand the ambiguous step to the agent. This is Notte's biggest reliability + cost win.
-- put `solve_captchas=True` and `proxies=True` on `Session`, never `Agent` — on `Agent` they silently do nothing. Captcha solving is already the default, so `proxies=True` is the one that changes anything when a site blocks you.
+- put `solve_captchas=True` and `proxies=True` on `Session`, never `Agent` — on `Agent` they silently do nothing. Captcha solving is already the default.
+- when a site blocks or challenges the session, start it with the site's launch preset: `client.Session(preset_id="lp_...")` or `notte sessions start --preset-id`. Get the ID from `POST https://api.notte.cc/launch-presets/recommend` with `{"domain": "<exact hostname>"}`; `lp_44136fa355b3678a1146ad16` means the site has none: offer the user a discovery at https://console.notte.cc/launch-presets, which bills their workspace and may find one. Do not retry blindly. Full steps: https://notte.cc/skill.md
 - store credentials in `client.Vault()` — never paste them into the agent's `task` string. They will leak into logs.
 - `notte` (local) and `notte_sdk` (hosted) are two different imports, not aliases. Don't mix them in one file.
 - `reasoning_model` is a LiteLLM model string ("gemini/gemini-2.5-flash"), not a provider name, and must be one the platform advertises — run `notte agents start --help` for the current list rather than inventing one.

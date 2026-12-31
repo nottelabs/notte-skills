@@ -60,6 +60,19 @@ See the main SKILL.md for the full flag list, including `--aspect-ratio`,
 `--screenshot-type`, `--chrome-args`, `--extra-http-headers`, `--web-bot-auth`,
 and the external/Tailscale proxy flags.
 
+### Launch Presets
+
+A launch preset is a reusable ID for the session settings that suit one site.
+Use it when a site blocks or challenges the default session:
+
+```bash
+notte sessions start --preset-id <preset-id>    # CLI v0.0.80 or newer
+```
+
+Explicit flags win over the preset, and so do settings saved in a profile. The
+main SKILL.md, "When a site blocks or challenges the session", covers how to get
+the ID for a site and how to run a discovery when there is none.
+
 ### Route Through Your Own Connection (Tunnel)
 
 A tunnel sends a session's public traffic out through a machine you control,

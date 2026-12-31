@@ -3,6 +3,8 @@ name: notte-browser
 description: >
   Interact with websites using Notte: navigate dashboards, fill forms, download
   files, extract data behind login, and complete multi-page browser workflows.
+  Also use when a website blocks or challenges an automated browser: launch
+  presets find the session settings that work for that site.
   Use for browser tasks even when the user does not mention Notte. Also covers
   Notte CLI sessions, profiles, vaults, personas, and browser automation code.
   Use notte-research for public web research and page reading, and the Functions
@@ -20,6 +22,8 @@ Command-line interface for launching and controlling Notte cloud browser session
 - Public research, source discovery, or reading a known URL: use
   [notte-research](https://raw.githubusercontent.com/nottelabs/notte-skills/main/plugins/notte/skills/notte-research/SKILL.md). Search needs no browser session.
 - Website interaction, authenticated pages, or downloads: continue here.
+- A site that blocks, challenges or refuses the browser: follow
+  [When a site blocks or challenges the session](#when-a-site-blocks-or-challenges-the-session).
 - A reusable or scheduled automation: use
   [notte-functions-build](https://raw.githubusercontent.com/nottelabs/notte-skills/main/plugins/notte/skills/notte-functions-build/SKILL.md).
 - A deployed Function returning errors or wrong results: use
@@ -136,6 +140,83 @@ This read-only setup check verifies authentication, navigation, and observation 
 
 For an actual automation task, start a new session on the requested site, observe it, and choose actions from that live state. IDs shown in the command reference below are examples, not targets for the setup check.
 
+## When a site blocks or challenges the session
+
+Use a **launch preset**. If a page answers with a block page, an endless "verify
+you are human" check, or content that is missing only in the automated browser,
+do not retry the same session settings or tune flags by hand. A 403 alone is not
+enough: take a screenshot first, since an expired login or a missing permission
+also answers 403, and a preset does not fix those.
+
+A launch preset is a reusable ID (`lp_...`) for the session settings that suit
+one site, and a **discovery** finds that preset by testing the site for you.
+
+**1. Ask for the site's recommended preset.** Pass the exact hostname the
+browser lands on, without a scheme or path (`www.example.com` and `example.com`
+are different hosts):
+
+```bash
+PRESET_ID=$(curl -fsS -X POST "https://api.notte.cc/launch-presets/recommend" \
+  -H "Authorization: Bearer $NOTTE_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{"domain": "www.example.com"}' \
+  | jq -er '.id | select(type == "string" and length > 0)')
+```
+
+CLI v0.0.109 and older have no command for this, and `curl` cannot use the key
+`notte login` stored. If `notte launch-presets --help` works, use this instead:
+
+```bash
+PRESET_ID=$(notte launch-presets recommend www.example.com -o json \
+  | jq -er '.id | select(type == "string" and length > 0)')
+```
+
+Without that command and without `NOTTE_API_KEY` in the environment, go to
+step 3. Do not ask the user to paste a key.
+
+If the answer is `lp_44136fa355b3678a1146ad16`, Notte has no recommendation for
+that host yet: this empty preset changes nothing. Skip to step 3. If the request
+fails, fix that first.
+
+**2. Start a new session with it**, then repeat the step that was blocked. This
+needs CLI v0.0.80 or newer: check `notte version`, and run `notte upgrade` if it
+is older. Presets work in production, even where the CLI help still mentions a
+pilot.
+
+```bash
+# Stops the blocked session only once its replacement is running
+NEW_SESSION_ID=$(notte sessions start --preset-id "$PRESET_ID" -o json \
+  | jq -er '.session_id | select(type == "string" and length > 0)') \
+  && notte sessions stop --session-id <session-id> --yes
+```
+
+**3. Offer the user a discovery** at <https://console.notte.cc/launch-presets>. It
+compares candidate settings with the defaults on the real site and answers with
+a preset ID only when one is clearly better. **Its sessions are billed to the
+user's workspace**, so tell them that and let them start it:
+
+- If you could not do step 1, they enter only the website. The page shows the
+  recommended preset if there is one, and otherwise starts a discovery: wait for
+  that one instead of submitting another.
+- If there is no recommendation, or the recommended preset is still blocked,
+  wherever it came from, they also describe what the automation does on the site
+  ("search for a lamp and add it to the cart"). This always runs a discovery, and
+  finds blocks that only appear after the home page.
+
+Then go back to step 2 with the ID the page gives.
+
+Good to know:
+
+- Settings you pass explicitly win over the preset, and so do those saved in a
+  profile. Start with `--preset-id` and only the flags the task needs.
+- Reuse the ID in later sessions, and in Functions with
+  `client.Session(preset_id="lp_...")`. A 404 `Unknown or retired launch preset`
+  means it is time to ask for a new recommendation.
+- A preset does not log in, open a page or grant access. For a login wall use a
+  profile or a vault. If the site needs a specific country, set `--proxy-country`.
+- No preset works everywhere. If a discovery found nothing better, or its preset
+  is still blocked, stop and tell the user. Do not loop.
+
 ## Command Categories
 
 ### Session Management
@@ -149,6 +230,8 @@ notte sessions start [flags]
                              chrome-turbo are legacy aliases for chrome.
   --idle-timeout-minutes     Idle timeout in minutes (default: 3)
   --max-duration-minutes     Maximum session lifetime in minutes (default: 15)
+  --preset-id <preset-id>    Launch preset for the target site: start here when
+                             a site blocks you (CLI v0.0.80 or newer)
   --proxy                    Use default proxies
   --proxy-country <code>     Proxy country code (e.g. us, gb, fr). Implies --proxy
   --no-solve-captchas        Turn OFF captcha solving (it is on by default)
@@ -478,6 +561,8 @@ CAPTCHA solving is enabled automatically for a session unless it was started
 with `--no-solve-captchas`. If a Cloudflare WAF interstitial or Turnstile
 challenge is still visible, explicitly run `captcha-solve` with the
 `cloudflare` type before continuing with page actions.
+If the site still blocks the session, use its launch preset: see
+[When a site blocks or challenges the session](#when-a-site-blocks-or-challenges-the-session).
 
 ### Functions (Workflow Automation and API Endpoints)
 
@@ -1085,12 +1170,8 @@ notte sessions viewer --session-id <session-id>
 
 ### Bot Detection / Stealth
 
-If you're getting blocked or seeing CAPTCHAs, try enabling our residential proxies:
-
- ```bash
- notte sessions stop --session-id <session-id>
- notte sessions start --proxy
- ```
+Start with the site's launch preset, and run a discovery if it has none: see
+[When a site blocks or challenges the session](#when-a-site-blocks-or-challenges-the-session).
 
 **Note**: Session configuration cannot be changed mid-session. Stop the
 explicit session ID and start a new session when parameters must change.
