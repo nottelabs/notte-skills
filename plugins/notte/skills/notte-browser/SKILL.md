@@ -164,10 +164,15 @@ PRESET_ID=$(curl -fsS -X POST "https://api.notte.cc/launch-presets/recommend" \
 ```
 
 CLI v0.0.109 and older have no command for this, and `curl` cannot use the key
-`notte login` stored. If `notte launch-presets --help` works, run
-`notte launch-presets recommend www.example.com` instead. Otherwise, without
-`NOTTE_API_KEY` in the environment, go to step 3. Do not ask the user to paste a
-key.
+`notte login` stored. If `notte launch-presets --help` works, use this instead:
+
+```bash
+PRESET_ID=$(notte launch-presets recommend www.example.com -o json \
+  | jq -er '.id | select(type == "string" and length > 0)')
+```
+
+Without that command and without `NOTTE_API_KEY` in the environment, go to
+step 3. Do not ask the user to paste a key.
 
 If the answer is `lp_44136fa355b3678a1146ad16`, Notte has no recommendation for
 that host yet: this empty preset changes nothing. Skip to step 3. If the request
@@ -193,10 +198,10 @@ user's workspace**, so tell them that and let them start it:
 - If you could not do step 1, they enter only the website. The page shows the
   recommended preset if there is one, and otherwise starts a discovery: wait for
   that one instead of submitting another.
-- If step 1 found no recommendation, or its preset is still blocked, they also
-  describe what the automation does on the site ("search for a lamp and add it to
-  the cart"). This always runs a discovery, and finds blocks that only appear
-  after the home page.
+- If there is no recommendation, or the recommended preset is still blocked,
+  wherever it came from, they also describe what the automation does on the site
+  ("search for a lamp and add it to the cart"). This always runs a discovery, and
+  finds blocks that only appear after the home page.
 
 Then go back to step 2 with the ID the page gives.
 
