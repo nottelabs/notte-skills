@@ -163,9 +163,11 @@ PRESET_ID=$(curl -fsS -X POST "https://api.notte.cc/launch-presets/recommend" \
   | jq -er '.id | select(type == "string" and length > 0)')
 ```
 
-The CLI has no command for this yet, and `curl` cannot use the key `notte login`
-stored. Without `NOTTE_API_KEY` in the environment, go to step 3. Do not ask the
-user to paste a key.
+CLI v0.0.109 and older have no command for this, and `curl` cannot use the key
+`notte login` stored. If `notte launch-presets --help` works, run
+`notte launch-presets recommend www.example.com` instead. Otherwise, without
+`NOTTE_API_KEY` in the environment, go to step 3. Do not ask the user to paste a
+key.
 
 If the answer is `lp_44136fa355b3678a1146ad16`, Notte has no recommendation for
 that host yet: this empty preset changes nothing. Skip to step 3. If the request
