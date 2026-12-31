@@ -314,7 +314,8 @@ A launch preset is a reusable ID (`lp_...`) for the session settings that suit
 one website. Pass it to `notte sessions start --preset-id`.
 
 **Requires a CLI newer than v0.0.109.** Older versions answer `unknown command
-"launch-presets"`: check `notte version` and run `notte upgrade`.
+"launch-presets"`: check `notte version` and run `notte upgrade`. If no newer
+version is available, skip this section.
 
 ```bash
 # The preset recommended for an exact hostname, right away. Starts no session
@@ -322,11 +323,22 @@ one website. Pass it to `notte sessions start --preset-id`.
 # which changes nothing
 notte launch-presets recommend www.example.com
 notte sessions start --preset-id <preset-id>
+```
 
-# Look for a better preset. This runs many test sessions on the site, billed to
-# the user's workspace. --task makes them try what the automation does there
+`discover` looks for a better preset by running many test sessions on the site,
+**billed to the user's workspace. Run it only after the user agrees**, also when
+you retry a failed one. `--task` makes the test sessions try what the automation
+does there:
+
+```bash
 notte launch-presets discover www.example.com --task "search for a lamp and open the first result"
+```
 
+If the workspace has a discovery for the same site and task that is queued or
+running, or that recently ended as `succeeded` or `no_improvement`, the command
+returns that one and bills nothing new.
+
+```bash
 # Wait for the result (a few minutes to an hour), or read it once
 notte launch-presets wait <discovery-id> --wait-timeout 30m
 notte launch-presets status <discovery-id>
@@ -334,10 +346,6 @@ notte launch-presets status <discovery-id>
 # Past discoveries, newest first
 notte launch-presets discoveries --limit 10
 ```
-
-**Ask the user before `discover`: they pay for its test sessions.** If the
-workspace already has a discovery in progress or a recent result for the same
-site and task, the command returns that one and bills nothing new.
 
 A discovery ends as `succeeded`, with the new ID in `preset_id`, as
 `no_improvement`, when it found no better preset to recommend, or as `failed`,
