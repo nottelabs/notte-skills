@@ -68,6 +68,10 @@ tracking the default branch.
   the removed `use_file_storage` SDK keyword from current guidance; session
   storage is available automatically, with `storage=...` reserved for passing
   an explicit `RemoteFileStorage`
+* document `notte launch-presets recommend`, `discover`, `discoveries`, `status`
+  and `wait`, which find the launch preset for a website. Agents ask the user
+  before `discover`, since its test sessions are billed to their workspace.
+  Needs a CLI newer than v0.0.109
 
 ## 0.0.5 (2026-08-20)
 

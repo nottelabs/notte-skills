@@ -308,6 +308,42 @@ notte sessions cookies --session-id <session-id>
 notte sessions cookies-set --session-id <session-id> --file cookies.json
 ```
 
+### Launch Presets
+
+A launch preset is a reusable ID (`lp_...`) for the session settings that suit
+one website. Pass it to `notte sessions start --preset-id`.
+
+**Requires a CLI newer than v0.0.109.** Older versions answer `unknown command
+"launch-presets"`: check `notte version` and run `notte upgrade`.
+
+```bash
+# The preset recommended for an exact hostname, right away. Starts no session
+# and bills nothing. A site without a recommendation gets the default preset,
+# which changes nothing
+notte launch-presets recommend www.example.com
+notte sessions start --preset-id <preset-id>
+
+# Look for a better preset. This runs many test sessions on the site, billed to
+# the user's workspace. --task makes them try what the automation does there
+notte launch-presets discover www.example.com --task "search for a lamp and open the first result"
+
+# Wait for the result (a few minutes to an hour), or read it once
+notte launch-presets wait <discovery-id> --wait-timeout 30m
+notte launch-presets status <discovery-id>
+
+# Past discoveries, newest first
+notte launch-presets discoveries --limit 10
+```
+
+**Ask the user before `discover`: they pay for its test sessions.** If the
+workspace already has a discovery in progress or a recent result for the same
+site and task, the command returns that one and bills nothing new.
+
+A discovery ends as `succeeded`, with the new ID in `preset_id`, as
+`no_improvement`, when it found no better preset to recommend, or as `failed`,
+where `wait` exits with an error. Stopping `wait`, or its timeout, does not stop
+the discovery: run `wait` again with the same ID.
+
 ### Page Actions
 
 Simplified commands for page interactions:
